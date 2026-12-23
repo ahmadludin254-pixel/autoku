@@ -67,7 +67,7 @@ class BubbleService : Service() {
                     wm.updateViewLayout(tv, lp)
                 }
                 MotionEvent.ACTION_UP -> {
-                    if (!moved) Toast.makeText(this, "Bubble AutoKu aktif", Toast.LENGTH_SHORT).show()
+                    if (!moved) ketukBubble(this)
                 }
             }
             true

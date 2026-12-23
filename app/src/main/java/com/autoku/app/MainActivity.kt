@@ -35,6 +35,10 @@ class MainActivity : Activity() {
 
         root.addView(on)
         root.addView(off)
+        val acc = Button(this)
+        acc.text = "Aktifkan aksesibilitas"
+        acc.setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        root.addView(acc)
         setContentView(root)
     }
 }
