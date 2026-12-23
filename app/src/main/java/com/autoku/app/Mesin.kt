@@ -19,7 +19,7 @@ class LayarApi {
 class AppApi(private val c: Context) {
     private val ui = Handler(Looper.getMainLooper())
     fun toast(t: String) {
-        ui.post { Toast.makeText(c, t, Toast.LENGTH_SHORT).show() }
+        ui.post { Toast.makeText(c, t, Toast.LENGTH_LONG).show() }
     }
     fun getar(ms: Int) {
         val v = c.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
@@ -46,8 +46,8 @@ object Mesin {
                 ScriptableObject.putProperty(scope, "app", Rhino.javaToJS(AppApi(c), scope))
                 cx.evaluateString(scope, PRELUDE, "prelude", 1, null)
                 cx.evaluateString(scope, kode, "script", 1, null)
-            } catch (e: Exception) {
-                AppApi(c).toast("Error script: " + e.message)
+            } catch (e: Throwable) {
+                AppApi(c).toast("Error script: " + e.toString())
             } finally {
                 Rhino.exit()
             }
