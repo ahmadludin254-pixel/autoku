@@ -3,12 +3,18 @@ package com.autoku.app
 import android.content.Context
 import android.widget.Toast
 
+val SCRIPT_UJI = """
+toast("Script mulai");
+if (layar.ada("AKTIFKAN BUBBLE")) {
+  getar(200);
+  toast("Tombol ketemu");
+}
+"""
+
 fun ketukBubble(c: Context) {
-    val svc = AutoService.instance
-    if (svc == null) {
+    if (AutoService.instance == null) {
         Toast.makeText(c, "Aksesibilitas belum aktif", Toast.LENGTH_SHORT).show()
         return
     }
-    val teks = svc.bacaLayar()
-    Toast.makeText(c, "Terbaca " + teks.size + " teks: " + teks.take(3), Toast.LENGTH_LONG).show()
+    Mesin.jalankan(c, SCRIPT_UJI)
 }
