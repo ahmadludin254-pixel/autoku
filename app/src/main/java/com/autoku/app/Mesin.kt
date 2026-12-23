@@ -1,6 +1,7 @@
 package com.autoku.app
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
@@ -23,10 +24,17 @@ class AppApi(private val c: Context) {
     }
     fun getar(ms: Int) {
         val v = c.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-        v.vibrate(VibrationEffect.createOneShot(ms.toLong(), VibrationEffect.DEFAULT_AMPLITUDE))
+        val a = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        v.vibrate(VibrationEffect.createOneShot(ms.toLong(), VibrationEffect.DEFAULT_AMPLITUDE), a)
     }
     fun tunggu(ms: Int) {
         Thread.sleep(ms.toLong())
+    }
+    fun bubbleTeks(s: String) {
+        Status.onTeks?.invoke(s)
     }
 }
 
@@ -34,19 +42,22 @@ object Mesin {
     private const val PRELUDE =
         "function toast(t){app.toast(String(t))}" +
         "function getar(ms){app.getar(ms)}" +
-        "function tunggu(ms){app.tunggu(ms)}"
+        "function tunggu(ms){app.tunggu(ms)}" +
+        "function bubbleTeks(s){app.bubbleTeks(String(s))}"
 
     fun jalankan(c: Context, kode: String) {
         Thread {
             val cx = Rhino.enter()
             try {
                 cx.optimizationLevel = -1
+                cx.wrapFactory.isJavaPrimitiveWrap = false
                 val scope = cx.initStandardObjects()
                 ScriptableObject.putProperty(scope, "layar", Rhino.javaToJS(LayarApi(), scope))
                 ScriptableObject.putProperty(scope, "app", Rhino.javaToJS(AppApi(c), scope))
                 cx.evaluateString(scope, PRELUDE, "prelude", 1, null)
                 cx.evaluateString(scope, kode, "script", 1, null)
             } catch (e: Throwable) {
+                Status.onTeks?.invoke("E")
                 AppApi(c).toast("Error script: " + e.toString())
             } finally {
                 Rhino.exit()

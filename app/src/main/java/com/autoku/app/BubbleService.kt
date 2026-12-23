@@ -72,6 +72,7 @@ class BubbleService : Service() {
             }
             true
         }
+        Status.onTeks = { s -> tv.post { tv.text = s } }
         wm.addView(tv, lp)
         bubble = tv
     }
