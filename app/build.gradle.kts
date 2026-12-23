@@ -22,3 +22,24 @@ android {
 dependencies {
     implementation("org.mozilla:rhino:1.7.13")
 }
+
+android {
+    signingConfigs {
+        create("rilis") {
+            val ks = System.getenv("KS_FILE")
+            if (ks != null) {
+                storeFile = file(ks)
+                storePassword = System.getenv("KS_PASS")
+                keyAlias = "autoku"
+                keyPassword = System.getenv("KS_PASS")
+            }
+        }
+    }
+    buildTypes {
+        getByName("debug") {
+            if (System.getenv("KS_FILE") != null) {
+                signingConfig = signingConfigs.getByName("rilis")
+            }
+        }
+    }
+}

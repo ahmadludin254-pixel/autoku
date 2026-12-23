@@ -17,7 +17,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
+      - name: Siapkan kunci
+        run: echo "${{ secrets.KS_B64 }}" | base64 -d > "$RUNNER_TEMP/autoku.jks"
       - run: gradle assembleDebug --no-daemon
+        env:
+          KS_FILE: ${{ runner.temp }}/autoku.jks
+          KS_PASS: ${{ secrets.KS_PASS }}
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
