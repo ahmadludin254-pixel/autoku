@@ -33,7 +33,7 @@ fun ketukBubble(c: Context) {
         Toast.makeText(c, "Aksesibilitas belum aktif", Toast.LENGTH_LONG).show()
         return
     }
-    val aktif = ScriptStore.daftar(c).filter { it.aktif }
+    val aktif = ScriptStore.daftar(c).filter { it.aktif && !it.kode.lines().any { l -> l.contains("@match") && l.contains("web:") } }
     if (aktif.isEmpty()) {
         Toast.makeText(c, "Belum ada script yang aktif", Toast.LENGTH_LONG).show()
         return
