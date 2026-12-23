@@ -20,6 +20,7 @@ import android.view.inputmethod.EditorInfo
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -121,11 +122,17 @@ class BrowserActivity : Activity() {
         wv = WebView(this)
         wv.settings.javaScriptEnabled = true
         wv.settings.domStorageEnabled = true
+        wv.settings.setSupportMultipleWindows(true)
+        wv.settings.javaScriptCanOpenWindowsAutomatically = true
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(wv, true)
         wv.addJavascriptInterface(Jembatan(applicationContext), "AutoKu")
-        wv.webChromeClient = WebChromeClient()
+        wv.webChromeClient = ChromeAutoKu(this)
         wv.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                val u = request?.url?.toString() ?: return false
+                return Luar.tangani(this@BrowserActivity, u)
+            }
             override fun onPageFinished(view: WebView?, url: String?) {
                 val v = view ?: return
                 val u = url ?: return
