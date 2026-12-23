@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Message
 import android.webkit.WebChromeClient
+import android.webkit.ValueCallback
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -55,6 +56,22 @@ object Luar {
 }
 
 class ChromeAutoKu(private val c: Context) : WebChromeClient() {
+    override fun onShowFileChooser(webView: WebView?, filePathCallback: ValueCallback<Array<Uri>>?, fileChooserParams: WebChromeClient.FileChooserParams?): Boolean {
+        val a = c as? BrowserActivity ?: return false
+        val cb = filePathCallback ?: return false
+        a.pemilih?.onReceiveValue(null)
+        a.pemilih = cb
+        try {
+            val i = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT)
+            a.startActivityForResult(i, 21)
+            return true
+        } catch (e: Exception) {
+            a.pemilih = null
+            cb.onReceiveValue(null)
+            return false
+        }
+    }
+
     override fun onCreateWindow(view: WebView?, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message?): Boolean {
         val msg = resultMsg ?: return false
         val t = msg.obj as? WebView.WebViewTransport ?: return false

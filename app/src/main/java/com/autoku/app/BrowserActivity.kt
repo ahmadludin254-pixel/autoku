@@ -20,6 +20,9 @@ import android.view.inputmethod.EditorInfo
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.ValueCallback
+import android.net.Uri
+import android.content.Intent
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -81,6 +84,7 @@ private const val PRELUDE_WEB =
 class BrowserActivity : Activity() {
     private lateinit var wv: WebView
     private lateinit var alamat: EditText
+    var pemilih: ValueCallback<Array<Uri>>? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -146,6 +150,15 @@ class BrowserActivity : Activity() {
         val awal = intent.getStringExtra("url") ?: "https://pr.social/"
         alamat.setText(awal)
         wv.loadUrl(awal)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 21) {
+            pemilih?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+            pemilih = null
+        }
     }
 
     private fun muat() {
