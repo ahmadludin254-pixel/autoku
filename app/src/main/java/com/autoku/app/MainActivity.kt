@@ -99,7 +99,7 @@ fun Layar(versi: MutableIntState) {
             Text("${semua.size} script terpasang · $nAktif aktif", color = REDUP, fontSize = 14.sp)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Pil("Aktifkan bubble", false) {
+                Pil("Bubble", false) {
                     if (!Settings.canDrawOverlays(c)) {
                         Toast.makeText(c, "Izinkan tampil di atas aplikasi lain, lalu kembali", Toast.LENGTH_LONG).show()
                         c.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + c.packageName)))
@@ -108,7 +108,8 @@ fun Layar(versi: MutableIntState) {
                     }
                 }
                 Pil("Matikan", false) { c.stopService(Intent(c, BubbleService::class.java)) }
-                Pil("Aksesibilitas", false) { c.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                Pil("Akses", false) { c.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                Pil("Browser", false) { c.startActivity(Intent(c, BrowserActivity::class.java)) }
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
