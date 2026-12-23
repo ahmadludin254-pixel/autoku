@@ -54,6 +54,7 @@ object Mesin {
                 val scope = cx.initStandardObjects()
                 ScriptableObject.putProperty(scope, "layar", Rhino.javaToJS(LayarApi(), scope))
                 ScriptableObject.putProperty(scope, "app", Rhino.javaToJS(AppApi(c), scope))
+                ScriptableObject.putProperty(scope, "bubble", Rhino.javaToJS(BubbleApi(c), scope))
                 cx.evaluateString(scope, PRELUDE, "prelude", 1, null)
                 cx.evaluateString(scope, kode, "script", 1, null)
             } catch (e: Throwable) {
@@ -63,5 +64,17 @@ object Mesin {
                 Rhino.exit()
             }
         }.start()
+    }
+}
+
+class BubbleApi(private val c: Context) {
+    fun buat(id: String, html: String, x: Int, y: Int, w: Int, h: Int) {
+        BubbleManager.buat(c.applicationContext, id, html, x, y, w, h)
+    }
+    fun set(id: String, html: String) {
+        BubbleManager.set(id, html)
+    }
+    fun hapus(id: String) {
+        BubbleManager.hapus(id)
     }
 }
