@@ -18,6 +18,8 @@ class LayarApi {
     fun ada(teks: String): Boolean = semua().any { it.contains(teks, true) }
     fun klik(teks: String): Boolean = AutoService.instance?.klikPasti(teks, 1) ?: false
     fun klikKe(teks: String, n: Int): Boolean = AutoService.instance?.klikPasti(teks, n) ?: false
+    fun ketukTeks(teks: String, n: Int): Boolean = AutoService.instance?.ketukTeks(teks, n) ?: false
+    fun posisi(teks: String): String = AutoService.instance?.posisiTeks(teks) ?: ""
     fun ketuk(x: Int, y: Int): Boolean = AutoService.instance?.ketukTitik(x, y) ?: false
 }
 
@@ -67,7 +69,9 @@ object Mesin {
         "function klik(t){return layar.klik(String(t))}" +
         "function klikKe(t,n){return layar.klikKe(String(t),n)}" +
         "function ada(t){return layar.ada(String(t))}" +
-        "function ketuk(x,y){return layar.ketuk(x,y)}"
+        "function ketuk(x,y){return layar.ketuk(x,y)}" +
+        "function ketukTeks(t,n){return layar.ketukTeks(String(t),(n?n:1))}" +
+        "function posisi(t){return layar.posisi(String(t))}"
 
     fun jalankan(c: Context, kode: String, pemilik: String = "") {
         Thread {

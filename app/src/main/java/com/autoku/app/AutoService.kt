@@ -101,4 +101,24 @@ class AutoService : AccessibilityService() {
         val b = kotak(nod)
         return ketukTitik(b.centerX(), b.centerY())
     }
+
+    private fun cariTeks(teks: String): List<AccessibilityNodeInfo> {
+        val root = rootInActiveWindow ?: return emptyList()
+        return root.findAccessibilityNodeInfosByText(teks)
+            .filter { it.isVisibleToUser }
+            .sortedWith(compareBy({ kotak(it).top }, { kotak(it).left }))
+    }
+
+    fun posisiTeks(teks: String): String {
+        val n = cariTeks(teks).firstOrNull() ?: return ""
+        val b = kotak(n)
+        return b.centerX().toString() + "," + b.centerY().toString()
+    }
+
+    fun ketukTeks(teks: String, n: Int): Boolean {
+        val d = cariTeks(teks)
+        if (n < 1 || n > d.size) return false
+        val b = kotak(d[n - 1])
+        return ketukTitik(b.centerX(), b.centerY())
+    }
 }
