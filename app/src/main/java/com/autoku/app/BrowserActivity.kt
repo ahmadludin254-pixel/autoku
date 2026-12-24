@@ -38,6 +38,12 @@ class Jembatan(private val c: Context) {
     private val ui = Handler(Looper.getMainLooper())
 
     @JavascriptInterface
+    fun notifikasi(judul: String, isi: String) {
+        Notif.kirim(c, judul, isi)
+    }
+
+
+    @JavascriptInterface
     fun toast(t: String) {
         ui.post { Toast.makeText(c, t, Toast.LENGTH_LONG).show() }
     }
@@ -53,7 +59,7 @@ class Jembatan(private val c: Context) {
     }
 
     @JavascriptInterface
-    fun notifikasi(judul: String, isi: String) {
+    fun notifikasiLama(judul: String, isi: String) {
         val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val ch = NotificationChannel("autoku", "AutoKu", NotificationManager.IMPORTANCE_HIGH)
         ch.enableVibration(true)
@@ -222,7 +228,7 @@ class BrowserActivity : Activity() {
     private fun suntik(view: WebView, url: String) {
         for (s in ScriptStore.daftar(this)) {
             if (s.aktif && cocokWeb(url, s.kode)) {
-                view.evaluateJavascript(PRELUDE_WEB + "\n" + s.kode, null)
+                view.evaluateJavascript(PRELUDE_WEB + PRELUDE_NOTIF + "\n" + s.kode, null)
             }
         }
     }
@@ -232,3 +238,9 @@ class BrowserActivity : Activity() {
         if (wv.canGoBack()) wv.goBack() else super.onBackPressed()
     }
 }
+
+private const val PRELUDE_NOTIF =
+    "(function(){function N(t,o){AutoKu.notifikasi(String(t),(o&&o.body)?String(o.body):'')}" +
+    "N.permission='granted';" +
+    "N.requestPermission=function(cb){if(cb)cb('granted');return Promise.resolve('granted')};" +
+    "try{Object.defineProperty(window,'Notification',{value:N,configurable:true,writable:true})}catch(e){window.Notification=N}})();"
