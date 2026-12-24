@@ -54,6 +54,7 @@ class AppApi(private val c: Context) {
 
 object Mesin {
     private const val PRELUDE =
+        "var globalThis=this;" +
         "function toast(t){app.toast(String(t))}" +
         "function getar(ms){app.getar(ms)}" +
         "function tunggu(ms){app.tunggu(ms)}" +
@@ -73,6 +74,7 @@ object Mesin {
             val cx = Rhino.enter()
             try {
                 cx.optimizationLevel = -1
+                cx.languageVersion = Rhino.VERSION_ES6
                 cx.wrapFactory.isJavaPrimitiveWrap = false
                 val scope = cx.initStandardObjects()
                 ScriptableObject.putProperty(scope, "layar", Rhino.javaToJS(LayarApi(), scope))
