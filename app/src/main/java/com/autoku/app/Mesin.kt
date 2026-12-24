@@ -32,6 +32,8 @@ class AppApi(private val c: Context) {
     }
     fun ambil(k: String): String = c.getSharedPreferences("autoku_data", Context.MODE_PRIVATE).getString(k, "") ?: ""
     fun dp(n: Int): Int = (n * c.resources.displayMetrics.density).toInt()
+    fun lebar(): Int = c.resources.displayMetrics.widthPixels
+    fun tinggi(): Int = c.resources.displayMetrics.heightPixels
     fun bukaApp(paket: String): Boolean {
         val i = c.packageManager.getLaunchIntentForPackage(paket) ?: return false
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -83,7 +85,9 @@ object Mesin {
         "function paket(){return String(layar.paket())}" +
         "function simpan(k,v){app.simpan(String(k),String(v))}" +
         "function ambil(k){return String(app.ambil(String(k)))}" +
-        "function dp(n){return app.dp(n)}"
+        "function dp(n){return app.dp(n)}" +
+        "function lebarPx(){return app.lebar()}" +
+        "function tinggiPx(){return app.tinggi()}"
 
     fun jalankan(c: Context, kode: String, pemilik: String = "") {
         Thread {
@@ -130,4 +134,8 @@ class BubbleApi(private val c: Context, private val pemilik: String) {
     fun tampil(id: String, ya: Boolean) {
         BubbleManager.tampil(k(id), ya)
     }
+    fun kartu(id: String, html: String, x: Int, y: Int, w: Int, h: Int) {
+        BubbleManager.kartu(c.applicationContext, k(id), html, x, y, w, h)
+    }
+    fun aksi(id: String): String = BubbleManager.aksi(k(id))
 }

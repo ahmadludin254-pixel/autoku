@@ -14,6 +14,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.webkit.WebView
+import android.webkit.JavascriptInterface
 import android.widget.TextView
 import java.util.concurrent.ConcurrentHashMap
 
@@ -202,10 +203,48 @@ object BubbleManager {
     private fun hapusSekarang(id: String) {
         val v = daftar.remove(id) ?: return
         ketukan.remove(id)
+        aksiTerakhir.remove(id)
         try {
             wm?.removeView(v)
         } catch (e: Exception) {
         }
         if (v is WebView) v.destroy()
     }
+
+    private val aksiTerakhir = ConcurrentHashMap<String, String>()
+
+    class KartuJembatan(private val id: String) {
+        @JavascriptInterface
+        fun aksi(s: String) {
+            BubbleManager.aksiTerakhir[id] = s
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    fun kartu(c: Context, id: String, html: String, x: Int, y: Int, w: Int, h: Int) {
+        ui.post {
+            val m = c.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            wm = m
+            hapusSekarang(id)
+            val d = c.resources.displayMetrics.density
+            val wv = WebView(c)
+            wv.setBackgroundColor(Color.TRANSPARENT)
+            wv.settings.javaScriptEnabled = true
+            wv.addJavascriptInterface(KartuJembatan(id), "Kartu")
+            wv.loadDataWithBaseURL(BASE, html, "text/html", "utf-8", null)
+            val lp = WindowManager.LayoutParams(
+                (w * d).toInt(), (h * d).toInt(),
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                PixelFormat.TRANSLUCENT
+            )
+            lp.gravity = Gravity.TOP or Gravity.START
+            lp.x = (x * d).toInt()
+            lp.y = (y * d).toInt()
+            m.addView(wv, lp)
+            daftar[id] = wv
+        }
+    }
+
+    fun aksi(id: String): String = aksiTerakhir.remove(id) ?: ""
 }
