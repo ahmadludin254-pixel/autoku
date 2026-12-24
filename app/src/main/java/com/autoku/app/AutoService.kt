@@ -42,7 +42,7 @@ class AutoService : AccessibilityService() {
 
     fun klikTeks(teks: String): Boolean {
         val root = rootInActiveWindow ?: return false
-        val daftar = root.findAccessibilityNodeInfosByText(teks)
+        val daftar = cari(teks)
         for (n in daftar) {
             var x: AccessibilityNodeInfo? = n
             while (x != null) {
@@ -70,7 +70,7 @@ class AutoService : AccessibilityService() {
 
     fun klikKe(teks: String, n: Int): Boolean {
         val root = rootInActiveWindow ?: return false
-        val urut = root.findAccessibilityNodeInfosByText(teks)
+        val urut = cari(teks)
             .sortedWith(compareBy({ kotak(it).top }, { kotak(it).left }))
         if (n < 1 || n > urut.size) return false
         val nod = urut[n - 1]
@@ -85,8 +85,7 @@ class AutoService : AccessibilityService() {
 
     fun klikPasti(teks: String, n: Int): Boolean {
         val root = rootInActiveWindow ?: return false
-        val urut = root.findAccessibilityNodeInfosByText(teks)
-            .filter { it.isVisibleToUser }
+        val urut = cari(teks)
             .sortedWith(compareBy({ kotak(it).top }, { kotak(it).left }))
         if (n < 1 || n > urut.size) return false
         val nod = urut[n - 1]
@@ -104,8 +103,7 @@ class AutoService : AccessibilityService() {
 
     private fun cariTeks(teks: String): List<AccessibilityNodeInfo> {
         val root = rootInActiveWindow ?: return emptyList()
-        return root.findAccessibilityNodeInfosByText(teks)
-            .filter { it.isVisibleToUser }
+        return cari(teks)
             .sortedWith(compareBy({ kotak(it).top }, { kotak(it).left }))
     }
 
@@ -120,5 +118,24 @@ class AutoService : AccessibilityService() {
         if (n < 1 || n > d.size) return false
         val b = kotak(d[n - 1])
         return ketukTitik(b.centerX(), b.centerY())
+    }
+
+    private fun telusuri(n: AccessibilityNodeInfo, kunci: String, out: MutableList<AccessibilityNodeInfo>) {
+        val t = n.text?.toString() ?: n.contentDescription?.toString() ?: ""
+        if (t.isNotEmpty() && t.lowercase().contains(kunci)) {
+            val b = kotak(n)
+            if (!b.isEmpty) out.add(n)
+        }
+        for (i in 0 until n.childCount) {
+            val c = n.getChild(i) ?: continue
+            telusuri(c, kunci, out)
+        }
+    }
+
+    private fun cari(teks: String): List<AccessibilityNodeInfo> {
+        val hasil = ArrayList<AccessibilityNodeInfo>()
+        val root = rootInActiveWindow ?: return hasil
+        telusuri(root, teks.lowercase(), hasil)
+        return hasil
     }
 }
