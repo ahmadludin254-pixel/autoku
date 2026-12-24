@@ -138,4 +138,34 @@ class AutoService : AccessibilityService() {
         telusuri(root, teks.lowercase(), hasil)
         return hasil
     }
+
+    fun paketAktif(): String = rootInActiveWindow?.packageName?.toString() ?: ""
+
+    fun daftarElemen(): String {
+        val arr = org.json.JSONArray()
+        val root = rootInActiveWindow ?: return arr.toString()
+        val dm = resources.displayMetrics
+        kumpulElemen(root, arr, dm.widthPixels, dm.heightPixels)
+        return arr.toString()
+    }
+
+    private fun kumpulElemen(n: AccessibilityNodeInfo, arr: org.json.JSONArray, w: Int, h: Int) {
+        if (arr.length() >= 500) return
+        val t = n.text?.toString() ?: n.contentDescription?.toString() ?: ""
+        val b = kotak(n)
+        if (!b.isEmpty && b.right > 0 && b.bottom > 0 && b.left < w && b.top < h && (t.isNotEmpty() || n.isClickable)) {
+            val o = org.json.JSONObject()
+            o.put("t", t)
+            o.put("x1", b.left)
+            o.put("y1", b.top)
+            o.put("x2", b.right)
+            o.put("y2", b.bottom)
+            o.put("k", n.isClickable)
+            arr.put(o)
+        }
+        for (i in 0 until n.childCount) {
+            val c = n.getChild(i) ?: continue
+            kumpulElemen(c, arr, w, h)
+        }
+    }
 }

@@ -17,6 +17,8 @@ class LayarApi {
     fun baca(): String = semua().joinToString("\n")
     fun ada(teks: String): Boolean = semua().any { it.contains(teks, true) }
     fun klik(teks: String): Boolean = AutoService.instance?.klikPasti(teks, 1) ?: false
+    fun daftar(): String = AutoService.instance?.daftarElemen() ?: "[]"
+    fun paket(): String = AutoService.instance?.paketAktif() ?: ""
     fun klikKe(teks: String, n: Int): Boolean = AutoService.instance?.klikPasti(teks, n) ?: false
     fun ketukTeks(teks: String, n: Int): Boolean = AutoService.instance?.ketukTeks(teks, n) ?: false
     fun posisi(teks: String): String = AutoService.instance?.posisiTeks(teks) ?: ""
@@ -25,6 +27,11 @@ class LayarApi {
 
 class AppApi(private val c: Context) {
     private val ui = Handler(Looper.getMainLooper())
+    fun simpan(k: String, v: String) {
+        c.getSharedPreferences("autoku_data", Context.MODE_PRIVATE).edit().putString(k, v).apply()
+    }
+    fun ambil(k: String): String = c.getSharedPreferences("autoku_data", Context.MODE_PRIVATE).getString(k, "") ?: ""
+    fun dp(n: Int): Int = (n * c.resources.displayMetrics.density).toInt()
     fun bukaApp(paket: String): Boolean {
         val i = c.packageManager.getLaunchIntentForPackage(paket) ?: return false
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -71,7 +78,12 @@ object Mesin {
         "function ada(t){return layar.ada(String(t))}" +
         "function ketuk(x,y){return layar.ketuk(x,y)}" +
         "function ketukTeks(t,n){return layar.ketukTeks(String(t),(n?n:1))}" +
-        "function posisi(t){return layar.posisi(String(t))}"
+        "function posisi(t){return layar.posisi(String(t))}" +
+        "function daftarLayar(){return JSON.parse(String(layar.daftar()))}" +
+        "function paket(){return String(layar.paket())}" +
+        "function simpan(k,v){app.simpan(String(k),String(v))}" +
+        "function ambil(k){return String(app.ambil(String(k)))}" +
+        "function dp(n){return app.dp(n)}"
 
     fun jalankan(c: Context, kode: String, pemilik: String = "") {
         Thread {
@@ -106,5 +118,16 @@ class BubbleApi(private val c: Context, private val pemilik: String) {
     }
     fun hapus(id: String) {
         BubbleManager.hapus(k(id))
+    }
+    fun kotak(id: String, x: Int, y: Int, w: Int, h: Int) {
+        BubbleManager.kotak(c.applicationContext, k(id), x, y, w, h)
+    }
+    fun label(id: String, x: Int, y: Int, teks: String) {
+        BubbleManager.label(c.applicationContext, k(id), x, y, teks)
+    }
+    fun posisi(id: String): String = BubbleManager.posisi(k(id))
+    fun diketuk(id: String): Boolean = BubbleManager.diketuk(k(id))
+    fun tampil(id: String, ya: Boolean) {
+        BubbleManager.tampil(k(id), ya)
     }
 }
