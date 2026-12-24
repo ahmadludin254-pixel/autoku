@@ -16,8 +16,8 @@ class LayarApi {
     private fun semua(): List<String> = AutoService.instance?.bacaLayar() ?: emptyList()
     fun baca(): String = semua().joinToString("\n")
     fun ada(teks: String): Boolean = semua().any { it.contains(teks, true) }
-    fun klik(teks: String): Boolean = AutoService.instance?.klikTeks(teks) ?: false
-    fun klikKe(teks: String, n: Int): Boolean = AutoService.instance?.klikKe(teks, n) ?: false
+    fun klik(teks: String): Boolean = AutoService.instance?.klikPasti(teks, 1) ?: false
+    fun klikKe(teks: String, n: Int): Boolean = AutoService.instance?.klikPasti(teks, n) ?: false
     fun ketuk(x: Int, y: Int): Boolean = AutoService.instance?.ketukTitik(x, y) ?: false
 }
 

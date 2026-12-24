@@ -32,7 +32,7 @@ class AutoService : AccessibilityService() {
     }
 
     private fun kumpulkan(n: AccessibilityNodeInfo, out: MutableList<String>) {
-        val t = n.text?.toString()
+        val t = n.text?.toString() ?: n.contentDescription?.toString()
         if (!t.isNullOrBlank()) out.add(t)
         for (i in 0 until n.childCount) {
             val c = n.getChild(i) ?: continue
@@ -77,6 +77,25 @@ class AutoService : AccessibilityService() {
         var x: AccessibilityNodeInfo? = nod
         while (x != null) {
             if (x.isClickable) return x.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            x = x.parent
+        }
+        val b = kotak(nod)
+        return ketukTitik(b.centerX(), b.centerY())
+    }
+
+    fun klikPasti(teks: String, n: Int): Boolean {
+        val root = rootInActiveWindow ?: return false
+        val urut = root.findAccessibilityNodeInfosByText(teks)
+            .filter { it.isVisibleToUser }
+            .sortedWith(compareBy({ kotak(it).top }, { kotak(it).left }))
+        if (n < 1 || n > urut.size) return false
+        val nod = urut[n - 1]
+        var x: AccessibilityNodeInfo? = nod
+        while (x != null) {
+            if (x.isClickable) {
+                if (x.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+                break
+            }
             x = x.parent
         }
         val b = kotak(nod)
