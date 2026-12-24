@@ -69,7 +69,7 @@ object Mesin {
         "function ada(t){return layar.ada(String(t))}" +
         "function ketuk(x,y){return layar.ketuk(x,y)}"
 
-    fun jalankan(c: Context, kode: String) {
+    fun jalankan(c: Context, kode: String, pemilik: String = "") {
         Thread {
             val cx = Rhino.enter()
             try {
@@ -79,7 +79,7 @@ object Mesin {
                 val scope = cx.initStandardObjects()
                 ScriptableObject.putProperty(scope, "layar", Rhino.javaToJS(LayarApi(), scope))
                 ScriptableObject.putProperty(scope, "app", Rhino.javaToJS(AppApi(c), scope))
-                ScriptableObject.putProperty(scope, "bubble", Rhino.javaToJS(BubbleApi(c), scope))
+                ScriptableObject.putProperty(scope, "bubble", Rhino.javaToJS(BubbleApi(c, pemilik), scope))
                 cx.evaluateString(scope, PRELUDE, "prelude", 1, null)
                 cx.evaluateString(scope, kode, "script", 1, null)
             } catch (e: Throwable) {
@@ -92,14 +92,15 @@ object Mesin {
     }
 }
 
-class BubbleApi(private val c: Context) {
+class BubbleApi(private val c: Context, private val pemilik: String) {
+    private fun k(id: String): String = pemilik + "|" + id
     fun buat(id: String, html: String, x: Int, y: Int, w: Int, h: Int) {
-        BubbleManager.buat(c.applicationContext, id, html, x, y, w, h)
+        BubbleManager.buat(c.applicationContext, k(id), html, x, y, w, h)
     }
     fun set(id: String, html: String) {
-        BubbleManager.set(id, html)
+        BubbleManager.set(k(id), html)
     }
     fun hapus(id: String) {
-        BubbleManager.hapus(id)
+        BubbleManager.hapus(k(id))
     }
 }

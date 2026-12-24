@@ -69,6 +69,21 @@ object BubbleManager {
         ui.post { hapusSekarang(id) }
     }
 
+    fun hapusMilik(pemilik: String) {
+        ui.post {
+            val p = pemilik + "|"
+            for (k in ArrayList(daftar.keys)) {
+                if (k.startsWith(p)) hapusSekarang(k)
+            }
+        }
+    }
+
+    fun hapusSemua() {
+        ui.post {
+            for (k in ArrayList(daftar.keys)) hapusSekarang(k)
+        }
+    }
+
     private fun hapusSekarang(id: String) {
         val v = daftar.remove(id) ?: return
         wm?.removeView(v)

@@ -79,6 +79,8 @@ class BubbleService : Service() {
     }
 
     override fun onDestroy() {
+        PanelScript.tutup()
+        BubbleManager.hapusSemua()
         bubble?.let { wm.removeView(it) }
         Status.bubbleAktif = false
         super.onDestroy()

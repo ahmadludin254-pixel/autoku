@@ -41,6 +41,7 @@ object ScriptStore {
     }
 
     fun setAktif(c: Context, id: String, aktif: Boolean) {
+        if (!aktif) BubbleManager.hapusMilik(id)
         val s = HashSet(prefs(c).getStringSet("aktif", emptySet()) ?: emptySet())
         if (aktif) s.add(id) else s.remove(id)
         prefs(c).edit().putStringSet("aktif", s).apply()

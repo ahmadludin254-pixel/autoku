@@ -28,7 +28,7 @@ val TEMPLATE = """// ==UserScript==
 toast("Halo dari script");
 """
 
-fun ketukBubble(c: Context) {
+fun jalankanAktif(c: Context) {
     if (AutoService.instance == null) {
         Status.onTeks?.invoke("X")
         Toast.makeText(c, "Aksesibilitas belum aktif", Toast.LENGTH_LONG).show()
@@ -40,5 +40,9 @@ fun ketukBubble(c: Context) {
         return
     }
     Status.onTeks?.invoke("A")
-    for (s in aktif) Mesin.jalankan(c, s.kode)
+    for (s in aktif) Mesin.jalankan(c, s.kode, s.id)
+}
+
+fun ketukBubble(c: Context) {
+    if (PanelScript.terbuka()) PanelScript.tutup() else PanelScript.buka(c)
 }
