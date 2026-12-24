@@ -315,7 +315,7 @@ fun KartuScript(s: SkripData, ubah: () -> Unit) {
     val c = LocalContext.current
     var buka by remember { mutableStateOf(false) }
     val ver = Regex("@version\\s+(\\S+)").find(s.kode)?.groupValues?.get(1) ?: "-"
-    val mode = Regex("@match\\s+(web|app):").find(s.kode)?.groupValues?.get(1) ?: "web"
+    val mode = Regex("@match\\s+(web|app):").find(s.kode)?.groupValues?.get(1) ?: "app"
     val target = Regex("@match\\s+(?:web|app):(\\S+)").find(s.kode)?.groupValues?.get(1) ?: "-"
     val penulis = Regex("@author\\s+(.+)").find(s.kode)?.groupValues?.get(1)?.trim() ?: "-"
     val r = RoundedCornerShape(20.dp)

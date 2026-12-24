@@ -17,6 +17,8 @@ class LayarApi {
     fun baca(): String = semua().joinToString("\n")
     fun ada(teks: String): Boolean = semua().any { it.contains(teks, true) }
     fun klik(teks: String): Boolean = AutoService.instance?.klikTeks(teks) ?: false
+    fun klikKe(teks: String, n: Int): Boolean = AutoService.instance?.klikKe(teks, n) ?: false
+    fun ketuk(x: Int, y: Int): Boolean = AutoService.instance?.ketukTitik(x, y) ?: false
 }
 
 class AppApi(private val c: Context) {
@@ -60,7 +62,11 @@ object Mesin {
         "function bukaAutoKu(){return app.bukaAutoKu()}" +
         "function beranda(){return app.beranda()}" +
         "function kembali(){return app.kembali()}" +
-        "function terbaru(){return app.terbaru()}"
+        "function terbaru(){return app.terbaru()}" +
+        "function klik(t){return layar.klik(String(t))}" +
+        "function klikKe(t,n){return layar.klikKe(String(t),n)}" +
+        "function ada(t){return layar.ada(String(t))}" +
+        "function ketuk(x,y){return layar.ketuk(x,y)}"
 
     fun jalankan(c: Context, kode: String) {
         Thread {

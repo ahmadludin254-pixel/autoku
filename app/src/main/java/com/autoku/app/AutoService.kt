@@ -52,4 +52,34 @@ class AutoService : AccessibilityService() {
         }
         return false
     }
+
+    private fun kotak(n: AccessibilityNodeInfo): android.graphics.Rect {
+        val r = android.graphics.Rect()
+        n.getBoundsInScreen(r)
+        return r
+    }
+
+    fun ketukTitik(x: Int, y: Int): Boolean {
+        val p = android.graphics.Path()
+        p.moveTo(x.toFloat(), y.toFloat())
+        val g = android.accessibilityservice.GestureDescription.Builder()
+            .addStroke(android.accessibilityservice.GestureDescription.StrokeDescription(p, 0, 50))
+            .build()
+        return dispatchGesture(g, null, null)
+    }
+
+    fun klikKe(teks: String, n: Int): Boolean {
+        val root = rootInActiveWindow ?: return false
+        val urut = root.findAccessibilityNodeInfosByText(teks)
+            .sortedWith(compareBy({ kotak(it).top }, { kotak(it).left }))
+        if (n < 1 || n > urut.size) return false
+        val nod = urut[n - 1]
+        var x: AccessibilityNodeInfo? = nod
+        while (x != null) {
+            if (x.isClickable) return x.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            x = x.parent
+        }
+        val b = kotak(nod)
+        return ketukTitik(b.centerX(), b.centerY())
+    }
 }
