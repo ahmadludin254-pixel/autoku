@@ -5,6 +5,7 @@ import android.widget.Toast
 
 object Status {
     var onTeks: ((String) -> Unit)? = null
+    var bubbleAktif = false
 }
 
 val CONTOH = """// ==UserScript==

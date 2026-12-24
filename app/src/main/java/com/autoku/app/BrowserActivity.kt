@@ -7,28 +7,31 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.media.AudioAttributes
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.view.Gravity
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
-import android.webkit.WebChromeClient
 import android.webkit.ValueCallback
-import android.net.Uri
-import android.content.Intent
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 
 class Jembatan(private val c: Context) {
@@ -86,6 +89,34 @@ class BrowserActivity : Activity() {
     private lateinit var alamat: EditText
     var pemilih: ValueCallback<Array<Uri>>? = null
 
+    private fun dp(n: Int): Int = (n * resources.displayMetrics.density).toInt()
+
+    private fun kotak(isi: String, garis: String): GradientDrawable {
+        val g = GradientDrawable()
+        g.setColor(Color.parseColor(isi))
+        g.cornerRadius = dp(18).toFloat()
+        g.setStroke(dp(1), Color.parseColor(garis))
+        return g
+    }
+
+    private fun ukuran(): LinearLayout.LayoutParams {
+        val p = LinearLayout.LayoutParams(dp(36), dp(36))
+        p.setMargins(dp(2), 0, dp(2), 0)
+        return p
+    }
+
+    private fun tombol(teks: String, desk: String, aksi: () -> Unit): TextView {
+        val t = TextView(this)
+        t.text = teks
+        t.textSize = 17f
+        t.gravity = Gravity.CENTER
+        t.setTextColor(Color.parseColor("#F1F5F4"))
+        t.background = kotak("#11181C", "#1E2B2F")
+        t.contentDescription = desk
+        t.setOnClickListener { aksi() }
+        return t
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -96,16 +127,20 @@ class BrowserActivity : Activity() {
 
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
-        root.setBackgroundColor(Color.parseColor("#12151A"))
+        root.setBackgroundColor(Color.parseColor("#0A0E11"))
 
         val bar = LinearLayout(this)
         bar.orientation = LinearLayout.HORIZONTAL
-        val back = Button(this)
-        back.text = "←"
-        back.setOnClickListener { if (wv.canGoBack()) wv.goBack() }
+        bar.gravity = Gravity.CENTER_VERTICAL
+        bar.setBackgroundColor(Color.parseColor("#0A0E11"))
+        bar.setPadding(dp(8), dp(8), dp(8), dp(8))
+
         alamat = EditText(this)
         alamat.setSingleLine(true)
-        alamat.setTextColor(Color.parseColor("#EEF1F5"))
+        alamat.textSize = 12f
+        alamat.setTextColor(Color.parseColor("#F1F5F4"))
+        alamat.background = kotak("#11181C", "#1E2B2F")
+        alamat.setPadding(dp(12), 0, dp(12), 0)
         alamat.imeOptions = EditorInfo.IME_ACTION_GO
         alamat.setOnEditorActionListener { _, a, _ ->
             if (a == EditorInfo.IME_ACTION_GO) {
@@ -115,15 +150,30 @@ class BrowserActivity : Activity() {
                 false
             }
         }
-        val buka = Button(this)
-        buka.text = "Buka"
-        buka.setOnClickListener { muat() }
-        bar.addView(back)
-        bar.addView(alamat, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        bar.addView(buka)
-        root.addView(bar)
 
         wv = WebView(this)
+
+        bar.addView(tombol("✕", "Tutup") { finish() }, ukuran())
+        bar.addView(tombol("←", "Kembali") { if (wv.canGoBack()) wv.goBack() }, ukuran())
+        bar.addView(tombol("→", "Maju") { if (wv.canGoForward()) wv.goForward() }, ukuran())
+        val lpAlamat = LinearLayout.LayoutParams(0, dp(36), 1f)
+        lpAlamat.setMargins(dp(4), 0, dp(4), 0)
+        bar.addView(alamat, lpAlamat)
+        bar.addView(tombol("↻", "Muat ulang") { wv.reload() }, ukuran())
+        val buka = TextView(this)
+        buka.text = "BUKA ↗"
+        buka.textSize = 12f
+        buka.typeface = Typeface.DEFAULT_BOLD
+        buka.gravity = Gravity.CENTER
+        buka.setTextColor(Color.parseColor("#1FBF85"))
+        buka.background = kotak("#0B3B2C", "#1FBF85")
+        buka.setPadding(dp(10), 0, dp(10), 0)
+        buka.setOnClickListener { Luar.buka(this, wv.url ?: "https://pr.social/") }
+        val lpBuka = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(36))
+        lpBuka.setMargins(dp(2), 0, 0, 0)
+        bar.addView(buka, lpBuka)
+        root.addView(bar)
+
         wv.settings.javaScriptEnabled = true
         wv.settings.domStorageEnabled = true
         wv.settings.setSupportMultipleWindows(true)
@@ -137,10 +187,11 @@ class BrowserActivity : Activity() {
                 val u = request?.url?.toString() ?: return false
                 return Luar.tangani(this@BrowserActivity, u)
             }
+
             override fun onPageFinished(view: WebView?, url: String?) {
                 val v = view ?: return
                 val u = url ?: return
-                alamat.setText(u)
+                alamat.setText(u.removePrefix("https://").removePrefix("http://"))
                 suntik(v, u)
             }
         }
@@ -148,7 +199,7 @@ class BrowserActivity : Activity() {
         setContentView(root)
 
         val awal = intent.getStringExtra("url") ?: "https://pr.social/"
-        alamat.setText(awal)
+        alamat.setText(awal.removePrefix("https://"))
         wv.loadUrl(awal)
     }
 

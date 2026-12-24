@@ -74,11 +74,13 @@ class BubbleService : Service() {
         }
         Status.onTeks = { s -> tv.post { tv.text = s } }
         wm.addView(tv, lp)
+        Status.bubbleAktif = true
         bubble = tv
     }
 
     override fun onDestroy() {
         bubble?.let { wm.removeView(it) }
+        Status.bubbleAktif = false
         super.onDestroy()
     }
 }
