@@ -89,7 +89,7 @@ object PanelScript {
                 val sw = Switch(c)
                 sw.isChecked = s.aktif
                 sw.setOnCheckedChangeListener { _, b ->
-                    ScriptStore.setAktif(c, s.id, b)
+                    Pelari.setAktif(c, s.id, b)
                     isi.post { buka(c) }
                 }
                 r.addView(sw)
@@ -107,19 +107,10 @@ object PanelScript {
         sv.addView(daftar)
         isi.addView(sv, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (tinggi * d).toInt()))
 
-        val jalan = teks(c, "Jalankan aktif", 14f, "#04140E", true)
-        jalan.gravity = Gravity.CENTER
-        val gj = GradientDrawable()
-        gj.setColor(Color.parseColor("#1FBF85"))
-        gj.cornerRadius = 12 * d
-        jalan.background = gj
-        jalan.setOnClickListener {
-            tutup()
-            jalankanAktif(c)
-        }
-        val lpJalan = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (44 * d).toInt())
-        lpJalan.topMargin = (10 * d).toInt()
-        isi.addView(jalan, lpJalan)
+
+        val ket = teks(c, "Script aktif berjalan otomatis", 12f, "#93A1A6", false)
+        ket.setPadding(0, (8 * d).toInt(), 0, 0)
+        isi.addView(ket)
 
         val lebar = minOf((340 * d).toInt(), lebarLayar - (32 * d).toInt())
         val lpWin = WindowManager.LayoutParams(

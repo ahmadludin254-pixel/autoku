@@ -41,7 +41,10 @@ object ScriptStore {
     }
 
     fun setAktif(c: Context, id: String, aktif: Boolean) {
-        if (!aktif) BubbleManager.hapusMilik(id)
+        if (!aktif) {
+            BubbleManager.hapusMilik(id)
+            Pelari.berhenti(id)
+        }
         val s = HashSet(prefs(c).getStringSet("aktif", emptySet()) ?: emptySet())
         if (aktif) s.add(id) else s.remove(id)
         prefs(c).edit().putStringSet("aktif", s).apply()

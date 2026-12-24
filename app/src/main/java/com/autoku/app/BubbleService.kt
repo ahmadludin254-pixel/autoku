@@ -21,6 +21,7 @@ class BubbleService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        Pelari.sinkronAwal(this)
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val size = (56 * resources.displayMetrics.density).toInt()
 

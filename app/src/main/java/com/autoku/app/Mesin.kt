@@ -53,7 +53,7 @@ class AppApi(private val c: Context) {
 }
 
 object Mesin {
-    private const val PRELUDE =
+    const val PRELUDE =
         "var globalThis=this;" +
         "function toast(t){app.toast(String(t))}" +
         "function getar(ms){app.getar(ms)}" +

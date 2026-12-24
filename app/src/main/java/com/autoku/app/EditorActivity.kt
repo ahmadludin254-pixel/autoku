@@ -67,7 +67,8 @@ class EditorActivity : Activity() {
         val simpan = Button(this)
         simpan.text = "Simpan"
         simpan.setOnClickListener {
-            ScriptStore.simpan(this, id, sesuaikanHeader(isi.text.toString()))
+            val sid = ScriptStore.simpan(this, id, sesuaikanHeader(isi.text.toString()))
+            Pelari.mulaiUlang(this, sid)
             Toast.makeText(this, "Tersimpan", Toast.LENGTH_SHORT).show()
             finish()
         }

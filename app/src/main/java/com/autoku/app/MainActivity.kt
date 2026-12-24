@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Pelari.sinkronAwal(this)
         if (ScriptStore.daftar(this).isEmpty()) {
             ScriptStore.simpan(this, null, CONTOH)
         }
@@ -343,7 +344,7 @@ fun KartuScript(s: SkripData, ubah: () -> Unit) {
             Switch(
                 checked = s.aktif,
                 onCheckedChange = {
-                    ScriptStore.setAktif(c, s.id, it)
+                    Pelari.setAktif(c, s.id, it)
                     ubah()
                 },
                 colors = SwitchDefaults.colors(
