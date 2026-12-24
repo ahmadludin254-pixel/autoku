@@ -1,6 +1,8 @@
 package com.autoku.app
 
 import android.content.Context
+import android.content.Intent
+import android.accessibilityservice.AccessibilityService
 import android.media.AudioAttributes
 import android.os.Handler
 import android.os.Looper
@@ -19,6 +21,16 @@ class LayarApi {
 
 class AppApi(private val c: Context) {
     private val ui = Handler(Looper.getMainLooper())
+    fun bukaApp(paket: String): Boolean {
+        val i = c.packageManager.getLaunchIntentForPackage(paket) ?: return false
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        c.startActivity(i)
+        return true
+    }
+    fun bukaAutoKu(): Boolean = bukaApp("com.autoku.app")
+    fun beranda(): Boolean = AutoService.instance?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME) ?: false
+    fun kembali(): Boolean = AutoService.instance?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK) ?: false
+    fun terbaru(): Boolean = AutoService.instance?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS) ?: false
     fun toast(t: String) {
         ui.post { Toast.makeText(c, t, Toast.LENGTH_LONG).show() }
     }
@@ -43,7 +55,12 @@ object Mesin {
         "function toast(t){app.toast(String(t))}" +
         "function getar(ms){app.getar(ms)}" +
         "function tunggu(ms){app.tunggu(ms)}" +
-        "function bubbleTeks(s){app.bubbleTeks(String(s))}"
+        "function bubbleTeks(s){app.bubbleTeks(String(s))}" +
+        "function bukaApp(p){return app.bukaApp(String(p))}" +
+        "function bukaAutoKu(){return app.bukaAutoKu()}" +
+        "function beranda(){return app.beranda()}" +
+        "function kembali(){return app.kembali()}" +
+        "function terbaru(){return app.terbaru()}"
 
     fun jalankan(c: Context, kode: String) {
         Thread {
