@@ -204,6 +204,7 @@ object BubbleManager {
         val v = daftar.remove(id) ?: return
         ketukan.remove(id)
         aksiTerakhir.remove(id)
+        antrean.remove(id)
         try {
             wm?.removeView(v)
         } catch (e: Exception) {
@@ -247,4 +248,38 @@ object BubbleManager {
     }
 
     fun aksi(id: String): String = aksiTerakhir.remove(id) ?: ""
+
+    private val antrean = ConcurrentHashMap<String, java.util.concurrent.ConcurrentLinkedQueue<String>>()
+
+    @SuppressLint("ClickableViewAccessibility")
+    fun tangkap(c: Context, id: String) {
+        ui.post {
+            val m = c.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            wm = m
+            hapusSekarang(id)
+            val v = View(c)
+            v.setBackgroundColor(Color.argb(60, 0, 0, 0))
+            val q = java.util.concurrent.ConcurrentLinkedQueue<String>()
+            antrean[id] = q
+            v.setOnTouchListener { _, e ->
+                if (e.action == MotionEvent.ACTION_UP) {
+                    q.add(e.rawX.toInt().toString() + "," + e.rawY.toInt().toString())
+                }
+                true
+            }
+            val lp = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT
+            )
+            lp.gravity = Gravity.TOP or Gravity.START
+            m.addView(v, lp)
+            daftar[id] = v
+        }
+    }
+
+    fun ketukanBaru(id: String): String = antrean[id]?.poll() ?: ""
 }
