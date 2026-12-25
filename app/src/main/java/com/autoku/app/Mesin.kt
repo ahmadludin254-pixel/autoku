@@ -142,4 +142,7 @@ class BubbleApi(private val c: Context, private val pemilik: String) {
         BubbleManager.tangkap(c.applicationContext, k(id))
     }
     fun ketukanBaru(id: String): String = BubbleManager.ketukanBaru(k(id))
+    fun kartuInput(id: String, html: String, x: Int, y: Int, w: Int, h: Int) {
+        BubbleManager.kartuInput(c.applicationContext, k(id), html, x, y, w, h)
+    }
 }

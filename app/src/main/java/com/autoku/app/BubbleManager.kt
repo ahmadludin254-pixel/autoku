@@ -282,4 +282,33 @@ object BubbleManager {
     }
 
     fun ketukanBaru(id: String): String = antrean[id]?.poll() ?: ""
+
+    @SuppressLint("SetJavaScriptEnabled")
+    fun kartuInput(c: Context, id: String, html: String, x: Int, y: Int, w: Int, h: Int) {
+        ui.post {
+            val m = c.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            wm = m
+            hapusSekarang(id)
+            val d = c.resources.displayMetrics.density
+            val wv = WebView(c)
+            wv.setBackgroundColor(Color.TRANSPARENT)
+            wv.settings.javaScriptEnabled = true
+            wv.isFocusable = true
+            wv.isFocusableInTouchMode = true
+            wv.addJavascriptInterface(KartuJembatan(id), "Kartu")
+            wv.loadDataWithBaseURL(BASE, html, "text/html", "utf-8", null)
+            val lp = WindowManager.LayoutParams(
+                (w * d).toInt(), (h * d).toInt(),
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+                PixelFormat.TRANSLUCENT
+            )
+            lp.gravity = Gravity.TOP or Gravity.START
+            lp.x = (x * d).toInt()
+            lp.y = (y * d).toInt()
+            lp.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
+            m.addView(wv, lp)
+            daftar[id] = wv
+        }
+    }
 }
