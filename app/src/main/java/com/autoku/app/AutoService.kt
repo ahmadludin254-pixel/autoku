@@ -168,4 +168,50 @@ class AutoService : AccessibilityService() {
             kumpulElemen(c, arr, w, h)
         }
     }
+
+    private val kolamFoto = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    private fun simpanFoto(bmp: android.graphics.Bitmap, nama: String): String {
+        val bersih = nama.replace(Regex("[^A-Za-z0-9_\\-]"), "_")
+        val dasar = if (bersih.isEmpty()) "foto" else bersih
+        val berkas = dasar + "_" + System.currentTimeMillis() + ".png"
+        val v = android.content.ContentValues()
+        v.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, berkas)
+        v.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
+        v.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/AutoKu")
+        val uri = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v) ?: return ""
+        contentResolver.openOutputStream(uri)?.use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        return "Pictures/AutoKu/" + berkas
+    }
+
+    fun ambilFoto(nama: String): String {
+        if (android.os.Build.VERSION.SDK_INT < 30) return ""
+        val latch = java.util.concurrent.CountDownLatch(1)
+        var hasil = ""
+        takeScreenshot(
+            android.view.Display.DEFAULT_DISPLAY,
+            kolamFoto,
+            object : android.accessibilityservice.AccessibilityService.TakeScreenshotCallback {
+                override fun onSuccess(r: android.accessibilityservice.AccessibilityService.ScreenshotResult) {
+                    try {
+                        val hb = r.hardwareBuffer
+                        val bmp = android.graphics.Bitmap.wrapHardwareBuffer(hb, r.colorSpace)
+                        if (bmp != null) {
+                            val salin = bmp.copy(android.graphics.Bitmap.Config.ARGB_8888, false)
+                            hasil = simpanFoto(salin, nama)
+                        }
+                        hb.close()
+                    } catch (e: Exception) {
+                    }
+                    latch.countDown()
+                }
+
+                override fun onFailure(kode: Int) {
+                    latch.countDown()
+                }
+            }
+        )
+        latch.await(6, java.util.concurrent.TimeUnit.SECONDS)
+        return hasil
+    }
 }

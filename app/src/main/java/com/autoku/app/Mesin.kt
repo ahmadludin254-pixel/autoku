@@ -19,6 +19,16 @@ class LayarApi {
     fun klik(teks: String): Boolean = AutoService.instance?.klikPasti(teks, 1) ?: false
     fun daftar(): String = AutoService.instance?.daftarElemen() ?: "[]"
     fun paket(): String = AutoService.instance?.paketAktif() ?: ""
+    fun foto(nama: String, bersih: Boolean): String {
+        val nm = if (nama == "undefined" || nama.isEmpty()) "foto" else nama
+        if (bersih) {
+            BubbleManager.tampilSemua(false)
+            Thread.sleep(400)
+        }
+        val h = AutoService.instance?.ambilFoto(nm) ?: ""
+        if (bersih) BubbleManager.tampilSemua(true)
+        return h
+    }
     fun klikKe(teks: String, n: Int): Boolean = AutoService.instance?.klikPasti(teks, n) ?: false
     fun ketukTeks(teks: String, n: Int): Boolean = AutoService.instance?.ketukTeks(teks, n) ?: false
     fun posisi(teks: String): String = AutoService.instance?.posisiTeks(teks) ?: ""
@@ -87,7 +97,8 @@ object Mesin {
         "function ambil(k){return String(app.ambil(String(k)))}" +
         "function dp(n){return app.dp(n)}" +
         "function lebarPx(){return app.lebar()}" +
-        "function tinggiPx(){return app.tinggi()}"
+        "function tinggiPx(){return app.tinggi()}" +
+        "function foto(n,b){return String(layar.foto(String(n),b!==false))}"
 
     fun jalankan(c: Context, kode: String, pemilik: String = "") {
         Thread {

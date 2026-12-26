@@ -311,4 +311,22 @@ object BubbleManager {
             daftar[id] = wv
         }
     }
+
+    private val disembunyikan = HashSet<String>()
+
+    fun tampilSemua(ya: Boolean) {
+        ui.post {
+            if (ya) {
+                for (k in disembunyikan) daftar[k]?.visibility = View.VISIBLE
+                disembunyikan.clear()
+            } else {
+                for ((k, v) in daftar) {
+                    if (v.visibility == View.VISIBLE) {
+                        disembunyikan.add(k)
+                        v.visibility = View.INVISIBLE
+                    }
+                }
+            }
+        }
+    }
 }
