@@ -38,6 +38,14 @@ class LayarApi {
 
 class AppApi(private val c: Context) {
     private val ui = Handler(Looper.getMainLooper())
+    fun jsWeb(kode: String): String = BrowserBridge.js(kode)
+    fun urlWeb(): String = BrowserBridge.url()
+    fun bukaWeb(alamat: String) {
+        BrowserBridge.buka(c.applicationContext, alamat)
+    }
+    fun muatUlangWeb() {
+        BrowserBridge.muatUlang()
+    }
     fun salinTeks(teks: String): Boolean {
         val latch = java.util.concurrent.CountDownLatch(1)
         var ok = false

@@ -93,6 +93,10 @@ private const val PRELUDE_WEB =
 class BrowserActivity : Activity() {
     private lateinit var wv: WebView
     private lateinit var alamat: EditText
+    companion object {
+        @Volatile
+        var webView: WebView? = null
+    }
     var pemilih: ValueCallback<Array<Uri>>? = null
 
     private fun dp(n: Int): Int = (n * resources.displayMetrics.density).toInt()
@@ -158,6 +162,7 @@ class BrowserActivity : Activity() {
         }
 
         wv = WebView(this)
+        webView = wv
 
         bar.addView(tombol("✕", "Tutup") { finish() }, ukuran())
         bar.addView(tombol("←", "Kembali") { if (wv.canGoBack()) wv.goBack() }, ukuran())
@@ -216,6 +221,11 @@ class BrowserActivity : Activity() {
             pemilih?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
             pemilih = null
         }
+    }
+
+    override fun onDestroy() {
+        if (webView === wv) webView = null
+        super.onDestroy()
     }
 
     private fun muat() {

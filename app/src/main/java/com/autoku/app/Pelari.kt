@@ -98,6 +98,7 @@ object Pelari {
                 ScriptableObject.putProperty(scope, "bubble", Rhino.javaToJS(BubbleApi(c, s.id), scope))
                 ScriptableObject.putProperty(scope, "tugas", Rhino.javaToJS(StatusTugas(t), scope))
                 cx.evaluateString(scope, Mesin.PRELUDE + "function aktif(){return tugas.aktif()}", "prelude", 1, null)
+                cx.evaluateString(scope, PreludeWeb.KODE, "prelude2", 1, null)
                 cx.evaluateString(scope, s.kode, "script", 1, null)
             } catch (e: Throwable) {
                 if (!t.berhenti) {
