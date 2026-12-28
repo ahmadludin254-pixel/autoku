@@ -13,5 +13,6 @@ function jsWeb(k) { return String(app.jsWeb(String(k))); }
 function urlWeb() { return String(app.urlWeb()); }
 function bukaWeb(u) { app.bukaWeb(String(u)); }
 function muatUlangWeb() { app.muatUlangWeb(); }
+function bukaPlutus() { return bukaAutoKu(); }
 """
 }

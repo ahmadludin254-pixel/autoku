@@ -184,7 +184,7 @@ fun Kepala(total: Int, aktif: Int) {
         Column(Modifier.weight(1f)) {
             Text("AUTOMATION HUB", color = REDUP, fontSize = 12.sp, letterSpacing = 3.sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("AutoKu", color = TEKS, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+                Text("Plutus", color = TEKS, fontSize = 32.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(8.dp))
                 Box(Modifier.size(10.dp).clip(CircleShape).background(HIJAU))
             }

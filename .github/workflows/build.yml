@@ -10,6 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow numpy
+      - name: Buat ikon dari logo
+        run: python tools/ikon.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -26,5 +32,5 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: AutoKu build ${{ github.run_number }}
+          name: Plutus build ${{ github.run_number }}
           files: app/build/outputs/apk/debug/app-debug.apk

@@ -14,10 +14,10 @@ class LatarService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        nm.createNotificationChannel(NotificationChannel("autoku_latar", "AutoKu berjalan", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel("autoku_latar", "Plutus berjalan", NotificationManager.IMPORTANCE_LOW))
         val n = Notification.Builder(this, "autoku_latar")
             .setSmallIcon(android.R.drawable.ic_media_play)
-            .setContentTitle("AutoKu berjalan")
+            .setContentTitle("Plutus berjalan")
             .setContentText("Script aktif sedang dijalankan")
             .setOngoing(true)
             .build()

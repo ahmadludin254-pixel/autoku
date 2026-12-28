@@ -19,7 +19,7 @@ object Notif {
         if (Build.VERSION.SDK_INT >= 33 &&
             c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
-            ui.post { Toast.makeText(c, "Izin notifikasi AutoKu belum diberikan: " + judul, Toast.LENGTH_LONG).show() }
+            ui.post { Toast.makeText(c, "Izin notifikasi Plutus belum diberikan: " + judul, Toast.LENGTH_LONG).show() }
             return
         }
         val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
