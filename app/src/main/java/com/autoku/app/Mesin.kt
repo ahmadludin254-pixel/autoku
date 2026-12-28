@@ -33,10 +33,26 @@ class LayarApi {
     fun ketukTeks(teks: String, n: Int): Boolean = AutoService.instance?.ketukTeks(teks, n) ?: false
     fun posisi(teks: String): String = AutoService.instance?.posisiTeks(teks) ?: ""
     fun ketuk(x: Int, y: Int): Boolean = AutoService.instance?.ketukTitik(x, y) ?: false
+    fun geser(x1: Int, y1: Int, x2: Int, y2: Int, d: Int): Boolean = AutoService.instance?.geserLayar(x1, y1, x2, y2, d) ?: false
 }
 
 class AppApi(private val c: Context) {
     private val ui = Handler(Looper.getMainLooper())
+    fun salinTeks(teks: String): Boolean {
+        val latch = java.util.concurrent.CountDownLatch(1)
+        var ok = false
+        ui.post {
+            try {
+                val cm = c.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("AutoKu", teks))
+                ok = true
+            } catch (e: Exception) {
+            }
+            latch.countDown()
+        }
+        latch.await(2, java.util.concurrent.TimeUnit.SECONDS)
+        return ok
+    }
     fun simpan(k: String, v: String) {
         c.getSharedPreferences("autoku_data", Context.MODE_PRIVATE).edit().putString(k, v).apply()
     }
@@ -98,7 +114,9 @@ object Mesin {
         "function dp(n){return app.dp(n)}" +
         "function lebarPx(){return app.lebar()}" +
         "function tinggiPx(){return app.tinggi()}" +
-        "function foto(n,b){return String(layar.foto(String(n),b!==false))}"
+        "function foto(n,b){return String(layar.foto(String(n),b!==false))}" +
+        "function geser(x1,y1,x2,y2,d){return layar.geser(x1,y1,x2,y2,(d===undefined?300:d))}" +
+        "function salinTeks(t){return app.salinTeks(String(t))}"
 
     fun jalankan(c: Context, kode: String, pemilik: String = "") {
         Thread {

@@ -214,4 +214,33 @@ class AutoService : AccessibilityService() {
         latch.await(6, java.util.concurrent.TimeUnit.SECONDS)
         return hasil
     }
+
+    fun geserLayar(x1: Int, y1: Int, x2: Int, y2: Int, durasi: Int): Boolean {
+        val p = android.graphics.Path()
+        p.moveTo(x1.toFloat(), y1.toFloat())
+        p.lineTo(x2.toFloat(), y2.toFloat())
+        val d = if (durasi < 50) 50 else if (durasi > 10000) 10000 else durasi
+        val g = android.accessibilityservice.GestureDescription.Builder()
+            .addStroke(android.accessibilityservice.GestureDescription.StrokeDescription(p, 0, d.toLong()))
+            .build()
+        val latch = java.util.concurrent.CountDownLatch(1)
+        var selesai = false
+        val kirim = dispatchGesture(
+            g,
+            object : android.accessibilityservice.AccessibilityService.GestureResultCallback() {
+                override fun onCompleted(gd: android.accessibilityservice.GestureDescription?) {
+                    selesai = true
+                    latch.countDown()
+                }
+
+                override fun onCancelled(gd: android.accessibilityservice.GestureDescription?) {
+                    latch.countDown()
+                }
+            },
+            null
+        )
+        if (!kirim) return false
+        latch.await((d + 2000).toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
+        return selesai
+    }
 }
