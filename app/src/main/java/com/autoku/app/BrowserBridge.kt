@@ -11,7 +11,7 @@ object BrowserBridge {
     private val ui = Handler(Looper.getMainLooper())
 
     fun js(kode: String): String {
-        val wv = BrowserActivity.webView ?: return ""
+        val wv = (BrowserActivity.webView ?: PeramBan.slot[0].wv) ?: return ""
         val latch = CountDownLatch(1)
         var hasil = ""
         ui.post {
@@ -34,7 +34,7 @@ object BrowserBridge {
     }
 
     fun url(): String {
-        val wv = BrowserActivity.webView ?: return ""
+        val wv = (BrowserActivity.webView ?: PeramBan.slot[0].wv) ?: return ""
         val latch = CountDownLatch(1)
         var u = ""
         ui.post {
@@ -46,7 +46,7 @@ object BrowserBridge {
     }
 
     fun buka(c: Context, alamat: String) {
-        val wv = BrowserActivity.webView
+        val wv = (BrowserActivity.webView ?: PeramBan.slot[0].wv)
         if (wv != null) {
             ui.post { wv.loadUrl(alamat) }
         } else {
@@ -58,7 +58,7 @@ object BrowserBridge {
     }
 
     fun muatUlang() {
-        val wv = BrowserActivity.webView ?: return
+        val wv = (BrowserActivity.webView ?: PeramBan.slot[0].wv) ?: return
         ui.post { wv.reload() }
     }
 }

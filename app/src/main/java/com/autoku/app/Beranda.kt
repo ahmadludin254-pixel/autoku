@@ -116,7 +116,7 @@ fun NavBawah(tab: Int, pilih: (Int) -> Unit) {
 }
 
 @Composable
-fun Beranda(semua: List<SkripData>, versi: Int) {
+fun BerandaLama(semua: List<SkripData>, versi: Int) {
     val c = LocalContext.current
     var filter by remember { mutableIntStateOf(0) }
     var terbuka by remember { mutableLongStateOf(-1L) }

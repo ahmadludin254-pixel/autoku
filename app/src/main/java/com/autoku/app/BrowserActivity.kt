@@ -98,7 +98,7 @@ fun cocokWeb(url: String, kode: String): Boolean {
     }
 }
 
-private const val PRELUDE_WEB =
+const val PRELUDE_WEB =
     "function toast(t){AutoKu.toast(String(t))}" +
     "function getar(ms){AutoKu.getar(ms)}" +
     "function notifikasi(j,i){AutoKu.notifikasi(String(j),String(i))}" +
@@ -263,7 +263,7 @@ class BrowserActivity : Activity() {
     }
 }
 
-private const val PRELUDE_NOTIF =
+const val PRELUDE_NOTIF =
     "(function(){function N(t,o){AutoKu.notifikasi(String(t),(o&&o.body)?String(o.body):'')}" +
     "N.permission='granted';" +
     "N.requestPermission=function(cb){if(cb)cb('granted');return Promise.resolve('granted')};" +
