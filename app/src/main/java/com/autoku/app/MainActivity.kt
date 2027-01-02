@@ -69,13 +69,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val BG = Color(0xFF0A0E11)
-private val PANEL = Color(0xFF11181C)
-private val GARIS = Color(0xFF1E2B2F)
-private val TEKS = Color(0xFFF1F5F4)
-private val REDUP = Color(0xFF93A1A6)
-private val HIJAU = Color(0xFF1FBF85)
-private val HIJAU_GELAP = Color(0xFF0B3B2C)
+private val BG = Color(0xFF0B0E14)
+private val PANEL = Color(0xFF121722)
+private val GARIS = Color(0xFF1F2227)
+private val TEKS = Color(0xFFF3F4F6)
+private val REDUP = Color(0xFF9CA3AF)
+private val HIJAU = Color(0xFF10B981)
+private val HIJAU_GELAP = Color(0xFF123A32)
 private val GELAP = Color(0xFF04140E)
 
 private fun Modifier.panel(r: Shape, garis: Color = GARIS): Modifier =
@@ -104,7 +104,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Layar(versi: MutableIntState) {
+fun LayarLama(versi: MutableIntState) {
     val c = LocalContext.current
     var tab by remember { mutableIntStateOf(0) }
     var filter by remember { mutableIntStateOf(0) }
@@ -411,7 +411,7 @@ fun TambahBaru() {
 }
 
 @Composable
-fun NavBawah(tab: Int, pilih: (Int) -> Unit) {
+fun NavBawahLama(tab: Int, pilih: (Int) -> Unit) {
     val nama = listOf("Script", "Log Aktivitas", "Statistik", "Pengaturan")
     val ikon = listOf(Icons.Default.Menu, Icons.Default.Info, Icons.Default.Star, Icons.Default.Settings)
     Column(Modifier.fillMaxWidth().background(BG)) {

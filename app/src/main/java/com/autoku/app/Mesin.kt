@@ -36,8 +36,11 @@ class LayarApi {
     fun geser(x1: Int, y1: Int, x2: Int, y2: Int, d: Int): Boolean = AutoService.instance?.geserLayar(x1, y1, x2, y2, d) ?: false
 }
 
-class AppApi(private val c: Context) {
+class AppApi(private val c: Context, private val sumber: String = "") {
     private val ui = Handler(Looper.getMainLooper())
+    fun log(pesan: String, level: String) {
+        LogStore.tambah(c, level, if (sumber.isEmpty()) "script" else sumber, pesan)
+    }
     fun jsWeb(kode: String): String = BrowserBridge.js(kode)
     fun urlWeb(): String = BrowserBridge.url()
     fun bukaWeb(alamat: String) {

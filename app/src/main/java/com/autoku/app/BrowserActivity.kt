@@ -38,6 +38,20 @@ class Jembatan(private val c: Context) {
     private val ui = Handler(Looper.getMainLooper())
 
     @JavascriptInterface
+    fun log(pesan: String, level: String) {
+        LogStore.tambah(c, level, "web", pesan)
+    }
+
+    @JavascriptInterface
+    fun simpan(k: String, v: String) {
+        c.getSharedPreferences("autoku_data", Context.MODE_PRIVATE).edit().putString(k, v).apply()
+    }
+
+    @JavascriptInterface
+    fun ambil(k: String): String = c.getSharedPreferences("autoku_data", Context.MODE_PRIVATE).getString(k, "") ?: ""
+
+
+    @JavascriptInterface
     fun notifikasi(judul: String, isi: String) {
         Notif.kirim(c, judul, isi)
     }
@@ -238,7 +252,7 @@ class BrowserActivity : Activity() {
     private fun suntik(view: WebView, url: String) {
         for (s in ScriptStore.daftar(this)) {
             if (s.aktif && cocokWeb(url, s.kode)) {
-                view.evaluateJavascript(PRELUDE_WEB + PRELUDE_NOTIF + "\n" + s.kode, null)
+                view.evaluateJavascript(PRELUDE_WEB + PRELUDE_NOTIF + PRELUDE_LOG + "\n" + s.kode, null)
             }
         }
     }

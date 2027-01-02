@@ -10,6 +10,7 @@ import org.mozilla.javascript.Context as Rhino
 class Tugas {
     @Volatile var berhenti = false
     @Volatile var thread: Thread? = null
+    @Volatile var nama = ""
 }
 
 class StatusTugas(private val t: Tugas) {
@@ -32,7 +33,9 @@ object Pelari {
         if (!s.aktif || !modeAplikasi(s.kode)) return
         ctx = c.applicationContext
         val t = Tugas()
+        t.nama = s.nama
         jalan[id] = t
+        LogStore.tambah(c, "INFO", s.nama, "Script dimulai")
         jalankan(c.applicationContext, s, t)
         latarCek()
     }
@@ -41,6 +44,7 @@ object Pelari {
     fun berhenti(id: String) {
         val t = jalan.remove(id) ?: return
         t.berhenti = true
+        ctx?.let { LogStore.tambah(it, "INFO", t.nama, "Script dihentikan") }
         t.thread?.interrupt()
         latarCek()
     }
@@ -94,16 +98,18 @@ object Pelari {
                 cx.wrapFactory.isJavaPrimitiveWrap = false
                 val scope = cx.initStandardObjects()
                 ScriptableObject.putProperty(scope, "layar", Rhino.javaToJS(LayarApi(), scope))
-                ScriptableObject.putProperty(scope, "app", Rhino.javaToJS(AppApi(c), scope))
+                ScriptableObject.putProperty(scope, "app", Rhino.javaToJS(AppApi(c, s.nama), scope))
                 ScriptableObject.putProperty(scope, "bubble", Rhino.javaToJS(BubbleApi(c, s.id), scope))
                 ScriptableObject.putProperty(scope, "tugas", Rhino.javaToJS(StatusTugas(t), scope))
                 cx.evaluateString(scope, Mesin.PRELUDE + "function aktif(){return tugas.aktif()}", "prelude", 1, null)
                 cx.evaluateString(scope, PreludeWeb.KODE, "prelude2", 1, null)
                 cx.evaluateString(scope, s.kode, "script", 1, null)
+                LogStore.tambah(c, "SUCCESS", s.nama, "Script selesai")
             } catch (e: Throwable) {
                 if (!t.berhenti) {
                     Status.onTeks?.invoke("E")
-                    AppApi(c).toast("Error " + s.nama + ": " + e.toString())
+                    LogStore.tambah(c, "ERROR", s.nama, e.toString())
+                    AppApi(c, s.nama).toast("Error " + s.nama + ": " + e.toString())
                 }
             } finally {
                 Rhino.exit()
